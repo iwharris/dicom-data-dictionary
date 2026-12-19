@@ -42,7 +42,7 @@
     },
     "devDependencies": {
         "@iwharris/eslint-config": "0.0.3",
-        "@iwharris/prettier-config": "0.0.3",
+        "@iwharris/prettier-config": "0.1.2",
         "@types/jest": "^30.0.0",
         "@types/jsonpath": "^0.2.4",
         "@types/node": "^22.20.8",
