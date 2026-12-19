@@ -1,6 +1,6 @@
 #!/usr/bin/env node_modules/.bin/ts-node
 
-import { query } from 'jsonpath';
+import jp from 'jsonpath';
 import { parseStringPromise } from 'xml2js';
 import { readFile, writeFile, PathLike } from 'fs';
 import { promisify } from 'util';
@@ -39,7 +39,7 @@ const getCommand = (): commander.Command => {
         );
 };
 
-const loadXmlAsJson = async (path: PathLike, encoding: string): Promise<ParsedXml> => {
+const loadXmlAsJson = async (path: PathLike, encoding: BufferEncoding): Promise<ParsedXml> => {
     return readFilePromise(path, { encoding }).then((rawFile) => parseStringPromise(rawFile));
 };
 
@@ -67,7 +67,7 @@ const parseRowsFromJson = (parsedXml: ParsedXml, ignoreErrors: boolean): any[] =
                         // Old-style structure without 'emphasis' wrapper
                         if (typeof td.para[0] === 'string') return td.para[0];
                         // With 'emphasis' wrapper
-                        else return query(td.para, '$.._')[0] || undefined;
+                        else return jp.query(td.para, '$.._')[0] || undefined;
                     }
 
                     return undefined;
@@ -91,7 +91,9 @@ const parseRowsFromJson = (parsedXml: ParsedXml, ignoreErrors: boolean): any[] =
                     );
                 }
             } catch (error) {
-                console.warn(`Could not parse row ${rowNumber} due to an error: ${error.message}`);
+                console.warn(
+                    `Could not parse row ${rowNumber} due to an error: ${(error as Error).message}`
+                );
                 console.warn('Raw JSON dump of the row is as follows:');
                 console.warn(JSON.stringify(row.td, null, 2));
 
@@ -141,7 +143,9 @@ const buildTemplateData = (
                 isRetired: note ? /RET/.test(note) : false,
             });
         } catch (error) {
-            console.warn(`Could not parse row ${rowNumber} due to an error: ${error.message}`);
+            console.warn(
+                `Could not parse row ${rowNumber} due to an error: ${(error as Error).message}`
+            );
             console.warn('Raw JSON dump of the row is as follows:');
             console.warn(JSON.stringify(rows[rowNumber], null, 2));
 
